@@ -1,0 +1,180 @@
+{{ define "devices" }}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KWS Cloud | Devices</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/devices.css">
+</head>
+<body class="relative flex flex-col md:flex-row">
+  <!-- Sparkle Background -->
+  <div id="sparkle-container"></div>
+
+  <!-- Sidebar -->
+  <aside class="relative z-10 w-full md:w-64 h-auto md:h-screen bg-[#12141a] border-b md:border-r border-gray-800 flex flex-col md:justify-between p-6">
+    <div class="flex flex-col md:block">
+      <h1 class="text-2xl font-bold text-blue-400 mb-4 md:mb-8">KWS Cloud</h1>
+      <nav class="space-y-0 md:space-y-4 flex md:block gap-4">
+        <a href="/kws_instances" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-server mr-2"></i>Instances
+        </a>
+        <a href="/kws_devices" class="block px-3 py-2 rounded-md bg-gray-800 text-white">
+          <i class="fas fa-laptop mr-2"></i>Devices
+        </a>
+        <a href="/kws_services" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-database mr-2"></i>Services
+        </a>
+        <a href="/" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-home mr-2"></i>Home
+        </a>
+      </nav>
+    </div>
+    <div class="hidden md:block mt-6 space-y-2">
+      <p class="text-sm text-gray-500">Logged in as</p>
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-white font-semibold">{{ .Username }}</p>
+        <form action="/logout" method="get">
+          <button type="submit" class="text-gray-400 hover:text-red-500 p-1 transition duration-200" title="Logout">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1m0-10v1m0 0V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 002-2v-1"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 overflow-y-auto p-6 md:p-8 fadeIn">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-center mb-8">
+        <div class="header-icon">
+          <i class="fas fa-laptop text-blue-400 text-xl"></i>
+        </div>
+        <div class="ml-4">
+          <h1 class="text-3xl font-bold text-white">Connected Devices</h1>
+          <p class="text-gray-400">Manage your authorized devices and VPN access</p>
+        </div>
+      </div>
+
+      <!-- Device Limit Notice -->
+      {{ if ge (len .Devices) 3 }}
+      <div class="bg-yellow-900/50 text-yellow-200 p-4 rounded-lg mb-6 border border-yellow-700/50 flex items-start">
+        <i class="fas fa-exclamation-circle mt-1 mr-3"></i>
+        <div>
+          <p class="font-medium">Device Limit Reached</p>
+          <p class="text-sm mt-1">You've reached the maximum device limit (3). Remove a device to add a new one.</p>
+        </div>
+      </div>
+      {{ end }}
+
+      <!-- Device Grid -->
+      <div class="card-grid">
+        {{ range .Devices }}
+        <div class="device-card p-5 glow-effect">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="device-icon mb-3">
+                {{ if .Active }}
+                <i class="fas fa-laptop-code text-blue-400"></i>
+                {{ else }}
+                <i class="fas fa-laptop text-gray-500"></i>
+                {{ end }}
+              </div>
+              <h3 class="text-lg font-bold text-white">Device</h3>
+              <p class="text-gray-400 text-sm mt-1">Allocated IP: {{ .IP }}</p>
+            </div>
+            <span class="device-status {{ if .Active }}status-active{{ else }}status-inactive{{ end }}">
+              <span class="pulse {{ if .Active }}pulse-active{{ else }}pulse-inactive{{ end }}"></span>
+              {{ if .Active }}Active{{ else }}Disconnected{{ end }}
+            </span>
+          </div>
+          
+          <div class="mt-5">
+            <div>
+              <p class="text-gray-500 text-sm mb-1">Public Key</p>
+              <div class="key-display text-gray-300">
+                {{ .PublicKey }}
+              </div>
+            </div>
+            
+            <div class="mt-4">
+              <form class="remove-device">
+                <input id="{{ .PublicKey }}" type="hidden" name="public_key" value="{{ .PublicKey }}" />
+                <button class="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md transition flex items-center justify-center">
+                  <i class="fas fa-trash mr-2"></i>Remove Device
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {{ else }}
+        <div class="bg-gray-900/50 border border-dashed border-gray-700 rounded-xl p-10 text-center">
+          <i class="fas fa-laptop text-gray-600 text-4xl mb-4"></i>
+          <h3 class="text-xl text-gray-400 font-medium">No Devices Connected</h3>
+          <p class="text-gray-500 mt-2">Add your first device to get started</p>
+        </div>
+        {{ end }}
+      </div>
+
+      <!-- Add New Device Form -->
+      {{ if lt (len .Devices) 3 }}
+      <div class="add-device-form mt-10 p-6">
+        <div class="flex items-center mb-4">
+          <i class="fas fa-plus-circle text-blue-400 text-xl mr-3"></i>
+          <h3 class="text-xl text-blue-300 font-semibold">Add New Device</h3>
+        </div>
+        
+        <form id="register-form">
+          <div class="mb-5">
+            <label class="block text-sm text-gray-300 mb-2">WireGuard Public Key</label>
+            <input type="text" id="user_public_key" name="public_key" required placeholder="Enter your public key"
+              class="w-full px-4 py-3 bg-gray-800 text-white border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+            <p class="text-gray-500 text-sm mt-2">Generate a WireGuard key pair on your device</p>
+          </div>
+          
+          <button type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>Register Device
+          </button>
+        </form>
+      </div>
+      {{ end }}
+    </div>
+  </main>
+
+  <script>
+    // Generate sparkles for background
+    document.addEventListener('DOMContentLoaded', function() {
+      const sparkleContainer = document.getElementById('sparkle-container');
+      const sparkleCount = 50;
+      
+      for (let i = 0; i < sparkleCount; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle');
+        
+        // Random position
+        sparkle.style.left = `${Math.random() * 100}vw`;
+        sparkle.style.top = `${Math.random() * 100}vh`;
+        
+        // Random size
+        const size = 1 + Math.random() * 2;
+        sparkle.style.width = `${size}px`;
+        sparkle.style.height = `${size}px`;
+        
+        // Random animation delay
+        sparkle.style.animationDelay = `${Math.random() * 12}s`;
+        
+        sparkleContainer.appendChild(sparkle);
+      }
+    });
+  </script>
+  <script src="js/devices.js"></script>
+</body>
+</html>
+{{ end }}
