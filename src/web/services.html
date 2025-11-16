@@ -1,0 +1,240 @@
+{{ define "services" }}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KWS Cloud | Services</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/services.css">
+</head>
+<body class="relative flex flex-col md:flex-row">
+  <div id="sparkle-container"></div>
+
+  <aside class="relative z-10 w-full md:w-64 h-auto md:h-screen bg-[#12141a] border-b md:border-r border-gray-800 flex flex-col md:justify-between p-6">
+    <div class="flex flex-col md:block">
+      <h1 class="text-2xl font-bold text-blue-400 mb-4 md:mb-8">KWS Cloud</h1>
+      <nav class="space-y-0 md:space-y-4 flex md:block gap-4">
+        <a href="/kws_instances" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-server mr-2"></i>Instances
+        </a>
+        <a href="/kws_devices" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-laptop mr-2"></i>Devices
+        </a>
+        <a href="/kws_services" class="block px-3 py-2 rounded-md bg-gray-800 text-white">
+          <i class="fas fa-database mr-2"></i>Services
+        </a>
+        <a href="/" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-home mr-2"></i>Home
+        </a>
+      </nav>
+    </div>
+    <div class="hidden md:block mt-6 space-y-2">
+      <p class="text-sm text-gray-500">Logged in as</p>
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-white font-semibold">{{ .Username }}</p>
+        <form action="/logout" method="get">
+          <button type="submit" class="text-gray-400 hover:text-red-500 p-1 transition duration-200" title="Logout">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <main class="relative z-10 flex-1 overflow-y-auto p-6 md:p-8 fadeIn">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col mb-10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-white flex items-center">
+              <i class="fas fa-database text-blue-400 mr-3 floating"></i>
+              Managed Services
+            </h1>
+            <p class="text-gray-400 mt-2">
+              Pre-configured services for your development needs
+            </p>
+          </div>
+          <div class="hidden md:block">
+            <span class="status-badge status-active">
+              <i class="fas fa-circle mr-2" style="font-size: 8px;"></i>
+              All systems operational
+            </span>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+          <!-- Adminer Service Card -->
+          <div class="card p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                <div class="service-icon">
+                    <img src="{{ .Adminer.IconURL }}" alt="{{ .Adminer.Name }} Logo" class="postgres-logo">
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-1">{{ .Adminer.Name }}</h3>
+                <p class="text-gray-400 text-sm mb-4">{{ .Adminer.Description }}</p>
+                </div>
+                <div class="flex items-center">
+                <span class="status-badge status-active">
+                    <i class="fas fa-circle mr-1" style="font-size: 8px;"></i>
+                    Active
+                </span>
+                </div>
+            </div>
+            
+            <div class="space-y-4 mt-6">
+                <!-- Service IP -->
+                <div class="info-card">
+                <p class="text-xs text-gray-400 mb-1">Service IP</p>
+                <p class="text-white font-mono text-sm truncate">{{ .Adminer.IP }}</p>
+                <div class="copy-btn" data-copy="{{ .Adminer.IP }}">
+                    <i class="fas fa-copy text-sm"></i>
+                </div>
+                </div>
+
+                <!-- Host Name -->
+                <div class="info-card">
+                <p class="text-xs text-gray-400 mb-1">Host Name</p>
+                <p class="text-white font-mono text-sm truncate">{{ .Adminer.Hostname }}</p>
+                <div class="copy-btn" data-copy="{{ .Adminer.Hostname }}">
+                    <i class="fas fa-copy text-sm"></i>
+                </div>
+                </div>
+
+                <!-- VS Code Port Forwarding -->
+                <div class="info-card">
+                <p class="text-xs text-gray-400 mb-1">VS Code Port Forwarding</p>
+                <p class="text-white font-mono text-sm truncate">{{ .Adminer.Hostname }}:{{ .Adminer.Port }}</p>
+                <div class="copy-btn" data-copy="{{ .Adminer.Hostname }}:{{ .Adminer.Port }}">
+                    <i class="fas fa-copy text-sm"></i>
+                </div>
+                </div>
+            </div>
+          </div>
+          
+          <!-- Loop through all services -->
+          {{ range .Services }}
+          <div class="card p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                <div class="service-icon">
+                    <img src="{{ .IconURL }}" alt="{{ .Name }} Logo" class="postgres-logo">
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-1">{{ .Name }}</h3>
+                <p class="text-gray-400 text-sm mb-4">{{ .Description }}</p>
+                </div>
+                <div class="flex items-center">
+                <span class="status-badge status-active">
+                    <i class="fas fa-circle mr-1" style="font-size: 8px;"></i>
+                    Active
+                </span>
+                </div>
+            </div>
+            
+            <div class="space-y-4 mt-6">
+                <!-- Service IP -->
+                <div class="info-card">
+                <p class="text-xs text-gray-400 mb-1">Service IP</p>
+                <p class="text-white font-mono text-sm truncate">{{ .IP }}</p>
+                <div class="copy-btn" data-copy="{{ .IP }}">
+                    <i class="fas fa-copy text-sm"></i>
+                </div>
+                </div>
+
+                <!-- Host Name -->
+                <div class="info-card">
+                <p class="text-xs text-gray-400 mb-1">Host Name</p>
+                <p class="text-white font-mono text-sm truncate">{{ .Hostname }}</p>
+                <div class="copy-btn" data-copy="{{ .Hostname }}">
+                    <i class="fas fa-copy text-sm"></i>
+                </div>
+                </div>
+
+                <!-- VS Code Port Forwarding -->
+                <div class="info-card">
+                <p class="text-xs text-gray-400 mb-1">VS Code Port Forwarding</p>
+                <p class="text-white font-mono text-sm truncate">{{ .Hostname }}:{{ .Port }}</p>
+                <div class="copy-btn" data-copy="{{ .Hostname }}:{{ .Port }}">
+                    <i class="fas fa-copy text-sm"></i>
+                </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between" data-service="{{ .ServiceName }}">
+                <button class="manage-service-btn btn-primary w-full mr-3">
+                <i class="fas fa-cog mr-2"></i>Manage Service
+                </button>
+                <button class="bg-gray-800 hover:bg-gray-700 text-white rounded-lg px-4 transition duration-200">
+                <i class="fas fa-chart-bar"></i>
+                </button>
+            </div>
+          </div>
+          {{ end }}
+          
+          <!-- Placeholder for future services -->
+          <div class="card p-6 flex flex-col items-center justify-center border-2 border-dashed border-gray-700 hover:border-blue-400/50">
+            <div class="service-icon bg-gray-800/50 mb-4">
+              <i class="fas fa-plus text-gray-500 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-400 mb-2">New Service Coming Soon</h3>
+            <p class="text-gray-500 text-sm text-center">We're working on adding more services to enhance your experience</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Generate sparkles for background
+      const sparkleContainer = document.getElementById('sparkle-container');
+      const sparkleCount = 60;
+      
+      for (let i = 0; i < sparkleCount; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle');
+        sparkle.style.left = `${Math.random() * 100}vw`;
+        sparkle.style.top = `${Math.random() * 100}vh`;
+        const size = 1 + Math.random() * 2;
+        sparkle.style.width = `${size}px`;
+        sparkle.style.height = `${size}px`;
+        sparkle.style.animationDelay = `${Math.random() * 10}s`;
+        sparkleContainer.appendChild(sparkle);
+      }
+
+      document.querySelectorAll('.manage-service-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const wrapper = this.closest('[data-service]');
+            const serviceName = wrapper.getAttribute('data-service');
+            if (serviceName) {
+            window.location.href = `/kws_services/${serviceName}/users`;
+            }
+        });
+        });
+
+      // Copy functionality
+      const copyButtons = document.querySelectorAll('.copy-btn');
+      copyButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const text = this.getAttribute('data-copy');
+          navigator.clipboard.writeText(text);
+          
+          // Visual feedback
+          const icon = this.querySelector('i');
+          icon.className = 'fas fa-check';
+          this.classList.add('copied');
+          
+          // Reset after 2 seconds
+          setTimeout(() => {
+            icon.className = 'fas fa-copy';
+            this.classList.remove('copied');
+          }, 2000);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
+{{ end }}

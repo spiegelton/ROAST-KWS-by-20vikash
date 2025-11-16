@@ -1,0 +1,210 @@
+{{ define "pgusers" }}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KWS Cloud | PostgreSQL Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/pguser.css">
+</head>
+<body class="relative flex flex-col md:flex-row">
+  <div id="sparkle-container"></div>
+
+  <aside class="relative z-10 w-full md:w-64 h-auto md:h-screen bg-[#12141a] border-b md:border-r border-gray-800 flex flex-col md:justify-between p-6">
+    <div class="flex flex-col md:block">
+      <h1 class="text-2xl font-bold text-blue-400 mb-4 md:mb-8">KWS Cloud</h1>
+      <nav class="space-y-0 md:space-y-4 flex md:block gap-4">
+        <a href="/kws_instances" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-server mr-2"></i>Instances
+        </a>
+        <a href="/kws_devices" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-laptop mr-2"></i>Devices
+        </a>
+        <a href="/kws_services" class="block px-3 py-2 rounded-md bg-gray-800 text-white">
+          <i class="fas fa-database mr-2"></i>Services
+        </a>
+        <a href="/" class="block px-3 py-2 rounded-md text-gray-300 hover:bg-gray-800 hover:text-white">
+          <i class="fas fa-home mr-2"></i>Home
+        </a>
+      </nav>
+    </div>
+    <div class="hidden md:block mt-6 space-y-2">
+      <p class="text-sm text-gray-500">Logged in as</p>
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-white font-semibold">{{ .LoggedInUser }}</p>
+        <form action="/logout" method="get">
+          <button type="submit" class="text-gray-400 hover:text-red-500 p-1 transition duration-200" title="Logout">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <main class="relative z-10 flex-1 overflow-y-auto p-6 md:p-8 fadeIn">
+    <div class="max-w-6xl mx-auto">
+      <!-- Page Header -->
+      <div class="flex flex-col mb-10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-white flex items-center">
+              <img src="https://www.postgresql.org/media/img/about/press/elephant.png" 
+                   alt="PostgreSQL Logo"
+                   class="postgres-logo mr-3 floating">
+              PostgreSQL Management
+            </h1>
+            <p class="text-gray-400 mt-2">
+              Manage users and access for your PostgreSQL database
+            </p>
+          </div>
+          <div class="hidden md:block">
+            <span class="status-badge status-active">
+              <i class="fas fa-circle mr-2" style="font-size: 8px;"></i>
+              Active: {{ .HostName }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service Connection Info -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="info-card">
+          <p class="text-xs text-gray-400 mb-1">Host Name</p>
+          <p class="text-white font-mono text-sm truncate">{{ .HostName }}</p>
+          <div class="copy-btn" data-copy="{{ .HostName }}">
+            <i class="fas fa-copy text-sm"></i>
+          </div>
+        </div>
+        
+        <div class="info-card">
+          <p class="text-xs text-gray-400 mb-1">Service IP</p>
+          <p class="text-white font-mono text-sm truncate">{{ .ServiceIP }}</p>
+          <div class="copy-btn" data-copy="{{ .ServiceIP }}">
+            <i class="fas fa-copy text-sm"></i>
+          </div>
+        </div>
+        
+        <div class="info-card">
+          <p class="text-xs text-gray-400 mb-1">Port</p>
+          <p class="text-white font-mono text-sm truncate">{{ .Port }}</p>
+          <div class="copy-btn" data-copy="{{ .Port }}">
+            <i class="fas fa-copy text-sm"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Management Section -->
+      <div class="card p-6 mb-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-white">Database Users</h2>
+        <div class="text-sm">
+            <span class="text-gray-400">Current users:</span>
+            <span class="text-white ml-2">{{ len .Users }}/{{ .UserLimit }}</span>
+        </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Password</th> 
+                <th>Permissions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            {{ range .Users }}
+            <tr>
+            <td class="font-mono">{{ .Username }}</td>
+            <td>
+                <div class="password-field-wrapper">
+                <div class="password-display">
+                    <!-- Add a hidden input to store the actual password securely -->
+                    <input type="hidden" id="real-password-{{ .Username }}" value="{{ .Password }}">
+                    <input type="hidden" id="user-id-{{ .Username }}" value="{{ .ID }}">
+                    <span class="password-text" id="password-{{ .Username }}">••••••••</span>
+                    <button class="password-copy" data-username="{{ .Username }}" title="Copy password">
+                    <i class="fas fa-copy text-sm"></i>
+                    </button>
+                    <button class="password-toggle" data-username="{{ .Username }}" title="Show password">
+                    <i class="fas fa-eye-slash text-sm"></i>
+                    </button>
+                </div>
+                </div>
+            </td>
+            <td>
+                <span class="status-badge status-active">{{ .Role }}</span>
+            </td>
+            <td>
+                <button class="action-btn remove-btn">
+                    <i class="fas fa-trash mr-1" data-username="{{ .Username }}" data-password="{{ .Password }}"></i> Remove
+                </button>
+                <button class="action-btn manage-btn" data-username="{{ .Username }}" data-password="{{ .Password }}" data-id="{{ .ID }}">
+                    <i class="fas fa-database mr-1"></i> Manage
+                </button>
+            </td>
+            </tr>
+            {{ end }}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Add New User Section -->
+      <div class="card p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-white">Add New User</h2>
+          <span class="user-limit">Limit: {{ .UserLimit }} users</span>
+        </div>
+        
+        <div class="form-card">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-input" placeholder="Enter username">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Role</label>
+              <select class="form-input">
+                <option value="limited">Limited</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="password-field">
+              <input type="password" class="form-input" placeholder="Create a strong password" id="password">
+              <span class="toggle-password" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+            <div class="password-strength">
+              <div class="password-strength-fill" id="passwordStrength"></div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" class="form-input" placeholder="Confirm your password">
+          </div>
+          
+          <div class="flex justify-end mt-8">
+            <button class="btn-primary">
+              <i class="fas fa-user-plus mr-2"></i> Create User
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script src="/js/pguser.js"></script>
+</body>
+</html>
+{{ end }}
